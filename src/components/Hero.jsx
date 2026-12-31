@@ -6,6 +6,15 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { Float, RoundedBox, useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 import photo from '../assets/profile-photo-optimized.jpeg';
+import ErrorBoundary from './ErrorBoundary';
+
+const portraitFallback = (
+    <img
+        src={photo}
+        alt="T. Karthikeyan"
+        className="w-full h-full object-cover object-top rounded-[2rem] border border-neon/30 shadow-[0_0_40px_rgba(0,255,136,0.12)]"
+    />
+);
 
 const PortraitScene = ({ reducedMotion, enablePointerTilt }) => {
     const groupRef = useRef();
@@ -222,19 +231,14 @@ const Hero = () => {
                     {/* 3D Portrait Column — dedicated container, never overlaps text */}
                     <div className="order-1 lg:order-2 relative z-10 w-full flex justify-center lg:justify-end pointer-events-none select-none">
                         <div className="relative w-full max-w-[280px] sm:max-w-[340px] lg:max-w-[390px] xl:max-w-[430px] aspect-[4/5] overflow-hidden rounded-[2rem] pointer-events-none">
+                            <ErrorBoundary fallback={portraitFallback}>
                             <Canvas
                                 camera={{ position: [0, 0, 7.6], fov: 42 }}
                                 dpr={[1, 1.5]}
                                 shadows
                                 frameloop="always"
                                 gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-                                fallback={
-                                    <img
-                                        src={photo}
-                                        alt="T. Karthikeyan"
-                                        className="w-full h-full object-cover object-top rounded-[2rem] border border-neon/30 shadow-[0_0_40px_rgba(0,255,136,0.12)]"
-                                    />
-                                }
+                                fallback={portraitFallback}
                                 style={{ width: '100%', height: '100%', pointerEvents: 'none' }}
                             >
                                 <ambientLight intensity={0.75} />
@@ -247,6 +251,7 @@ const Hero = () => {
                                     />
                                 </Suspense>
                             </Canvas>
+                            </ErrorBoundary>
                         </div>
                     </div>
                 </div>
