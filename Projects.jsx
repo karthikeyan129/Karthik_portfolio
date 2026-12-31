@@ -1,9 +1,19 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { FaGithub, FaExternalLinkAlt, FaDownload, FaTimes, FaChartBar } from 'react-icons/fa';
 
 const Projects = () => {
   const [selectedProject, setSelectedProject] = useState(null);
+
+  useEffect(() => {
+    if (!selectedProject) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setSelectedProject(null);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedProject]);
+
   const projects = [
     {
       id: 1,
@@ -64,8 +74,8 @@ const Projects = () => {
           </motion.h2>
 
           <a
-            href="/T.Karthikeyan_Resume.pdf"
-            download="T.Karthikeyan_Resume.pdf"
+            href="/resume.pdf"
+            download="T_Karthikeyan_Resume.pdf"
             className="btn-outline inline-flex items-center w-fit"
           >
             Download CV
@@ -77,7 +87,7 @@ const Projects = () => {
           Check out some of my work
         </p>
 
-        <div className="grid sm:grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
           {projects.map((project) => {
             const { id, src, title, desc, tech, link, repo, isInternalDemo } = project;
             return (
@@ -85,13 +95,23 @@ const Projects = () => {
                 key={id}
                 initial={{ opacity: 0, y: 40 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: id * 0.1 }}
-                className="glass-card border border-white/5 rounded-xl overflow-hidden"
+                viewport={{ once: true, amount: 0.15 }}
+                whileHover={{ y: -4, transition: { duration: 0.2 } }}
+                transition={{ duration: 0.5, delay: Math.min(id * 0.08, 0.3) }}
+                className="glass-card border border-white/5 rounded-xl overflow-hidden flex flex-col h-full group hover:shadow-[0_0_25px_rgba(0,255,136,0.12)]"
               >
-                <img src={src} alt={title} className="h-48 w-full object-cover" />
+                <div className="overflow-hidden h-48 w-full">
+                  <img
+                    src={src}
+                    alt={title}
+                    className="h-48 w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                </div>
 
-                <div className="p-6">
-                  <h3 className="text-xl font-bold text-white mb-2">{title}</h3>
+                <div className="p-5 sm:p-6 flex flex-col flex-1">
+                  <h3 className="text-xl font-bold text-white mb-2 group-hover:text-neon transition-colors">
+                    {title}
+                  </h3>
                   <p className="text-gray-400 text-sm mb-4">{desc}</p>
 
                   <div className="flex flex-wrap gap-2 mb-4">
@@ -105,7 +125,7 @@ const Projects = () => {
                     ))}
                   </div>
 
-                  <div className="flex gap-3">
+                  <div className="flex flex-wrap gap-3 mt-auto">
                     {isInternalDemo ? (
                       <button
                         type="button"
@@ -135,6 +155,9 @@ const Projects = () => {
             onClick={() => setSelectedProject(null)}
           >
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label={selectedProject.title}
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               className="glass-card border border-neon/30 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl"

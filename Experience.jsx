@@ -27,10 +27,10 @@ const Experience = () => {
     ];
 
     return (
-        <div name="experience" className="w-full min-h-screen bg-secondary text-textPrimary py-20">
-            <div className="max-w-screen-lg p-4 mx-auto w-full h-full">
+        <section name="experience" className="w-full min-h-screen bg-secondary text-textPrimary py-20 overflow-hidden">
+            <div className="max-w-screen-lg px-4 sm:px-6 mx-auto w-full h-full">
                 <div className="pb-8">
-                    <h2 className="text-4xl font-bold font-display inline border-b-2 border-neon text-white">
+                    <h2 className="text-3xl sm:text-4xl font-bold font-display inline border-b-2 border-neon text-white">
                         Education & Experience
                     </h2>
                     <p className="py-6 text-textSecondary font-light">My academic and professional journey</p>
@@ -62,7 +62,7 @@ const Experience = () => {
                     ))}
                 </div>
             </div>
-        </div>
+        </section>
     );
 };
 

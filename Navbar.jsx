@@ -15,9 +15,18 @@ const Navbar = () => {
                 setScrolled(false);
             }
         };
-        window.addEventListener('scroll', handleScroll);
+        window.addEventListener('scroll', handleScroll, { passive: true });
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
+
+    useEffect(() => {
+        if (!nav) return undefined;
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape') setNav(false);
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [nav]);
 
     const links = [
         { id: 1, link: 'home' },
@@ -37,16 +46,18 @@ const Navbar = () => {
         >
             <div className="flex justify-between items-center w-full h-full px-4 md:px-20">
                 <div>
-                    <h1 className="text-3xl font-bold font-display ml-2 cursor-pointer text-white tracking-widest uppercase">
-                        Karthi<span className="text-neon">keyan</span>
-                    </h1>
+                    <Link to="home" smooth={true} duration={500} className="inline-block">
+                        <h1 className="text-2xl sm:text-3xl font-bold font-display ml-2 cursor-pointer text-white tracking-widest uppercase">
+                            Karthi<span className="text-neon">keyan</span>
+                        </h1>
+                    </Link>
                 </div>
 
-                <ul className="hidden md:flex gap-8">
+                <ul className="hidden md:flex gap-6 lg:gap-8">
                     {links.map(({ id, link }) => (
                         <li
                             key={id}
-                            className="px-4 cursor-pointer capitalize font-medium text-textSecondary relative group overflow-hidden"
+                            className="px-2 lg:px-4 cursor-pointer capitalize font-medium text-textSecondary relative group overflow-hidden"
                         >
                             <Link
                                 to={link}
@@ -56,32 +67,38 @@ const Navbar = () => {
                             >
                                 {link}
                             </Link>
-                            <span className="absolute bottom-0 left-0 w-full h-[2px] bg-neon transform -translate-x-100 group-hover:translate-x-0 transition-transform duration-300 ease-out"></span>
+                            <span className="absolute bottom-0 left-0 w-full h-[2px] bg-neon transform -translate-x-full group-hover:translate-x-0 transition-transform duration-300 ease-out pointer-events-none"></span>
                         </li>
                     ))}
                 </ul>
 
-                <div
+                <button
+                    type="button"
                     onClick={() => setNav(!nav)}
-                    className="cursor-pointer pr-4 z-10 text-white md:hidden hover:text-neon transition-colors"
+                    aria-label="Toggle navigation menu"
+                    aria-expanded={nav}
+                    aria-controls="mobile-navigation"
+                    className="cursor-pointer pr-2 sm:pr-4 z-50 relative text-white md:hidden hover:text-neon transition-colors bg-transparent border-0"
                 >
-                    {nav ? <FaTimes size={30} /> : <FaBars size={30} />}
-                </div>
+                    {nav ? <FaTimes size={28} /> : <FaBars size={28} />}
+                </button>
 
                 {nav && (
                     <motion.ul
+                        id="mobile-navigation"
+                        aria-label="Mobile navigation"
                         initial={{ opacity: 0, x: 100 }}
                         animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0, x: 100 }}
-                        className="flex flex-col justify-center items-center absolute top-0 left-0 w-full h-screen bg-dark/95 backdrop-blur-xl text-textPrimary"
+                        className="flex flex-col justify-center items-center fixed top-0 left-0 w-full h-[100svh] z-40 bg-dark/95 backdrop-blur-xl text-textPrimary"
                     >
                         {links.map(({ id, link }) => (
                             <li
                                 key={id}
-                                className="px-4 cursor-pointer capitalize py-6 text-4xl hover:text-neon duration-200"
+                                className="px-4 cursor-pointer capitalize py-5 text-3xl sm:text-4xl hover:text-neon duration-200"
                             >
                                 <Link
-                                    onClick={() => setNav(!nav)}
+                                    onClick={() => setNav(false)}
                                     to={link}
                                     smooth={true}
                                     duration={500}
